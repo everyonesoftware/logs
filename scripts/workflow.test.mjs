@@ -177,7 +177,7 @@ test('Android signing is trusted-main-only, skips absent credentials and rejects
   assert.equal(ready.status, 0, ready.stderr);
   assert.equal(readFileSync(join(cwd, 'calls'), 'utf8'), `package ${version} ${source}\nstage android ${version} ${source}\n`);
   assert.equal(readFileSync(output, 'utf8'), 'ready=true\n');
-  assert.equal(action(android, 'actions/upload-artifact').if, `steps.${pack.id}.outputs.ready == 'true'`);
+  assert.match(action(android, 'actions/upload-artifact').if, new RegExp(`steps\\.${pack.id}\\.outputs\\.ready == 'true'`));
 });
 
 test('Web builds and reloads a Docker archive before running browser tests and retaining it', () => {
@@ -247,8 +247,10 @@ test('publication restores exact-source artifacts from the same run and rejects 
   for (const platform of ['android', 'windows', 'web']) {
     const job = ci.jobs[platform];
     const upload = action(job, 'actions/upload-artifact');
+    const uploadGate = `${trustedMain} && vars.LOGS_PUBLISH_RELEASES == 'true'`;
+    assert.equal(upload.if, platform === 'android' ? `${uploadGate} && steps.${command(job, 'scripts/package-android.sh').id}.outputs.ready == 'true'` : uploadGate);
+    assert.equal(upload.with['retention-days'], 1);
     if (platform === 'windows') {
-      assert.equal(upload.if, trustedMain);
       assert.ok(job.steps.indexOf(command(job, './scripts/package-windows.ps1')) < job.steps.indexOf(command(job, 'node scripts/release.mjs stage windows')));
     }
     assert.equal(upload.with.name, `logs-${platform}-\${{ github.sha }}`);

@@ -127,11 +127,13 @@ jobs:
         run: node scripts/release.mjs stage web "$VERSION" "$GITHUB_SHA"
       - name: Retain the runnable Docker image
         id: upload
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.LOGS_PUBLISH_RELEASES == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: logs-web-${{ github.sha }}
           path: dist/web/
           if-no-files-found: error
+          retention-days: 1
           compression-level: 0
           overwrite: true
 
@@ -204,12 +206,13 @@ jobs:
           echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Retain the staged signed APK and release metadata
         id: upload
-        if: steps.package.outputs.ready == 'true'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.LOGS_PUBLISH_RELEASES == 'true' && steps.package.outputs.ready == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: logs-android-${{ github.sha }}
           path: dist/android/
           if-no-files-found: error
+          retention-days: 1
           overwrite: true
 
   windows:
@@ -294,12 +297,13 @@ jobs:
         run: node scripts/release.mjs stage windows $env:VERSION $env:GITHUB_SHA
       - name: Retain the staged Windows artifacts
         id: upload
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.LOGS_PUBLISH_RELEASES == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: logs-windows-${{ github.sha }}
           path: dist/windows/
           if-no-files-found: error
+          retention-days: 1
           overwrite: true
 
   release:
