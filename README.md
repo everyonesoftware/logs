@@ -8,8 +8,8 @@ Logs is a workspace for searching application logs. The web app in this checkout
 | Platform | Version | Download | Status |
 | --- | --- | --- | --- |
 | Android | — | — | Not published |
-| Windows x64 | 0.1.25 | [Installer](https://github.com/everyonesoftware/logs/releases/download/v0.1.25/LogsWindows-win-x64-Setup.exe) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.25/LogsWindows-win-x64-Setup.exe.sha256) | Unsigned installer; synthetic-data build |
-| Web | 0.1.25 | [Docker image](https://github.com/everyonesoftware/logs/releases/download/v0.1.25/logs-web-0.1.25-linux-amd64.tar.gz) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.25/logs-web-0.1.25-linux-amd64.tar.gz.sha256) · [Run instructions](https://github.com/everyonesoftware/logs/blob/main/apps/web/README.md) | Linux x64; self-hosted |
+| Windows x64 | 0.1.27 | [Installer](https://github.com/everyonesoftware/logs/releases/download/v0.1.27/LogsWindows-win-x64-Setup.exe) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.27/LogsWindows-win-x64-Setup.exe.sha256) | Unsigned installer; synthetic-data build |
+| Web | 0.1.27 | [Docker image](https://github.com/everyonesoftware/logs/releases/download/v0.1.27/logs-web-0.1.27-linux-amd64.tar.gz) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.27/logs-web-0.1.27-linux-amd64.tar.gz.sha256) · [Run instructions](https://github.com/everyonesoftware/logs/blob/main/apps/web/README.md) | Linux x64; self-hosted |
 <!-- current-downloads:end -->
 
 See [release setup and verification](docs/RELEASING.md) for the CI pipeline and first publication.
