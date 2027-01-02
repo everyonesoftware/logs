@@ -360,7 +360,7 @@ jobs:
           name: logs-web-${{ github.sha }}
           path: dist/web
           digest-mismatch: error
-      - name: Verify and publish retained artifacts, then repair download tables
+      - name: Verify and publish retained artifacts, then repair the release download table
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}

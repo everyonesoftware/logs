@@ -24,7 +24,6 @@ function fixture(t, tamper = false) {
   const events = [];
   const files = [];
   let tagSha, release;
-  let readme = { sha: 'b'.repeat(40), encoding: 'base64', content: Buffer.from(`Before\n${downloads(repo, {})}\nAfter\n`).toString('base64') };
   const remote = {
     repo,
     pages(path) {
@@ -63,29 +62,22 @@ function fixture(t, tamper = false) {
         return release;
       }
       if (path === 'releases/11' || path === 'releases/latest') return { ...release };
-      if (path === 'contents/README.md?ref=main') return readme;
-      if (path === 'contents/README.md') {
-        assert.equal(field('sha'), readme.sha);
-        events.push('readme');
-        readme = { ...readme, content: field('content') };
-        return readme;
-      }
       throw new Error(`Unexpected API request: ${path}`);
     },
   };
-  return { cwd, remote, source, version, events, files, readme: () => Buffer.from(readme.content, 'base64').toString('utf8') };
+  return { cwd, remote, source, version, events, files, releaseBody: () => release.body };
 }
 
-test('draft is verified before promotion, README prose is preserved, and rerun is read-only', t => {
+test('draft is verified before promotion and rerun is read-only', t => {
   const state = fixture(t);
   const { cwd, remote, source, version, events, files } = state;
   publish(cwd, remote, source, version, 'android');
-  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote', 'readme']);
+  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote']);
   const index = JSON.parse(files.find(file => file.name === 'latest-versions.json').bytes);
   assert.deepEqual(index, { schema: 1, android: 'v0.1.1', windows: null });
-  assert.match(state.readme(), /^Before\n[\s\S]*LogsAndroid-0\.1\.1\.apk[\s\S]*\nAfter\n$/);
+  assert.match(state.releaseBody(), /LogsAndroid-0\.1\.1\.apk/);
   publish(cwd, remote, source, version, 'android');
-  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote', 'readme']);
+  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote']);
 });
 
 test('bad readback bytes leave the release a draft', t => {
@@ -104,10 +96,10 @@ test('a web-only release publishes and verifies the image without changing the n
   writeFileSync(join(directory, archive), 'fixture image');
   stage(directory, 'web', version, source);
   assert.deepEqual(publish(cwd, remote, source, version, 'web'), { registryVersion: version, reuseRegistryImage: false });
-  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote', 'readme']);
+  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote']);
   assert.deepEqual(files.map(file => file.name), [archive, `${archive}.sha256`, 'logs-web-release.json', 'latest-versions.json']);
   assert.deepEqual(JSON.parse(files.at(-1).bytes), { schema: 1, android: null, windows: null });
-  assert.ok(state.readme().includes(`/releases/download/v${version}/${archive}`));
+  assert.ok(state.releaseBody().includes(`/releases/download/v${version}/${archive}`));
   assert.deepEqual(publish(cwd, remote, source, version, 'web'), { registryVersion: version, reuseRegistryImage: false });
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
   git('-c', 'user.name=Fixture', '-c', 'user.email=ci@example.invalid', 'commit', '--allow-empty', '-qm', 'Newer source');
@@ -122,7 +114,7 @@ test('a web-only release publishes and verifies the image without changing the n
   assert.throws(() => publish(cwd, remote, source, version, 'web'), /Changed artifact bytes/);
   rmSync(directory, { recursive: true });
   assert.deepEqual(publish(cwd, remote, source, version, 'maintenance'), { registryVersion: version, reuseRegistryImage: true });
-  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote', 'readme']);
+  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote']);
   files.find(file => file.name === archive).digest = `sha256:${'0'.repeat(64)}`;
   assert.throws(() => publish(cwd, remote, source, version, 'maintenance'), /Wrong remote digest/);
 });
@@ -145,5 +137,5 @@ test('exact-source draft recovery requires its original artifact inventory even 
   mkdirSync(directory);
   for (const file of files.filter(file => file.name !== 'latest-versions.json')) writeFileSync(join(directory, file.name), file.bytes);
   publish(cwd, remote, source, version, 'maintenance');
-  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote', 'readme']);
+  assert.deepEqual(events, ['tag', 'draft', 'upload', 'promote']);
 });

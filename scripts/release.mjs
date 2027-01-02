@@ -221,16 +221,6 @@ function select(cwd, env, remote, source, version) {
   process.stdout.write(output);
 }
 
-function refreshReadme(remote, table) {
-  const file = remote.api('contents/README.md?ref=main');
-  requireThat(file.encoding === 'base64' && shaPattern.test(file.sha), 'Unexpected README metadata');
-  const original = Buffer.from(file.content, 'base64').toString('utf8');
-  const body = replaceTable(original, table);
-  if (body === original) return;
-  remote.api('contents/README.md', '--method', 'PUT', '-f', 'branch=main', '-f', 'message=docs: refresh current platform downloads', '-f', `sha=${file.sha}`, '-f', `content=${Buffer.from(body).toString('base64')}`);
-  const updated = remote.api('contents/README.md?ref=main');
-  requireThat(Buffer.from(updated.content, 'base64').toString('utf8') === body, 'README readback mismatch');
-}
 function refreshRelease(remote, release, table) {
   // Release descriptions do not have a blob-SHA precondition; all automated writers share a job lock.
   const current = remote.api(`releases/${release.id}`);
@@ -342,7 +332,6 @@ export function publish(cwd, remote, source, version, target = 'auto', androidSi
   if (latest) {
     const table = downloads(remote.repo, tags);
     refreshRelease(remote, latest, table);
-    refreshReadme(remote, table);
   } else {
     console.log('No published Logs versions to refresh');
   }

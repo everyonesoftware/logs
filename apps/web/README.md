@@ -37,7 +37,7 @@ Copy `.env.example` to a private `.env` and set `LOGS_VERSION` to the version yo
 
 ### Run from an archive instead
 
-Download the Linux x64 Docker archive and its SHA-256 sidecar from **Current downloads** in the root README. Before the first public release, download and unzip the `logs-web-<commit>` artifact from a successful **Logs CI** run instead.
+Download the Linux x64 Docker archive and its SHA-256 sidecar from the **Current downloads** table in the [latest release](https://github.com/everyonesoftware/logs/releases/latest)'s description. Before the first public release, download and unzip the `logs-web-<commit>` artifact from a successful **Logs CI** run instead.
 
 Export `LOGS_ADMIN_TOKEN` in the shell to enable key management, and optionally export `LOGS_INGEST_TOKEN` for legacy senders. In the directory containing both files, substitute the downloaded version for `0.1.N`:
 

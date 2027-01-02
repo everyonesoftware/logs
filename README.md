@@ -2,15 +2,9 @@
 
 Logs is a workspace for searching application logs. The web app in this checkout accepts and displays real events; see [web setup and the sender contract](apps/web/README.md). Android, Windows, and metric correlation are still at the sample-data milestone.
 
-<!-- current-downloads:start -->
-## Current downloads
+## Downloads
 
-| Platform | Version | Download | Status |
-| --- | --- | --- | --- |
-| Android | — | — | Not published |
-| Windows x64 | 0.1.29 | [Installer](https://github.com/everyonesoftware/logs/releases/download/v0.1.29/LogsWindows-win-x64-Setup.exe) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.29/LogsWindows-win-x64-Setup.exe.sha256) | Unsigned installer; synthetic-data build |
-| Web | 0.1.29 | [Docker image](https://github.com/everyonesoftware/logs/releases/download/v0.1.29/logs-web-0.1.29-linux-amd64.tar.gz) · [SHA-256](https://github.com/everyonesoftware/logs/releases/download/v0.1.29/logs-web-0.1.29-linux-amd64.tar.gz.sha256) · [Run instructions](https://github.com/everyonesoftware/logs/blob/main/apps/web/README.md) | Linux x64; self-hosted |
-<!-- current-downloads:end -->
+[Latest release](https://github.com/everyonesoftware/logs/releases/latest)
 
 See [release setup and verification](docs/RELEASING.md) for the CI pipeline and first publication.
 
